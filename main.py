@@ -74,6 +74,22 @@ entry_custom = ttk.Entry(input_frame, width=45)
 entry_custom.insert(0, "1 / np.sqrt(2 * x**2 + 1)")
 entry_custom.grid(row=2, column=1, columnspan=3, padx=5, pady=5, sticky=tk.W)
 
+# ФУНКЦІЯ АВТОМАТИЧНОЇ ЗМІНИ МЕЖ ПРИ ВИБОРІ ВАРІАНТА
+def on_variant_selected(event):
+    selected_variant = variant_combobox.get()
+    if selected_variant in VARIANTS:
+        variant_data = VARIANTS[selected_variant]
+        # Якщо у варіанта задані межі 'a' та 'b', автоматично оновлюємо поля вводу
+        if variant_data["a"] is not None and variant_data["b"] is not None:
+            entry_a.delete(0, tk.END)
+            entry_a.insert(0, str(variant_data["a"]))
+            
+            entry_b.delete(0, tk.END)
+            entry_b.insert(0, str(variant_data["b"]))
+
+# Прив'язуємо подію вибору елемента у випадаючому списку
+variant_combobox.bind("<<ComboboxSelected>>", on_variant_selected)
+
 # --- ФУНКЦІЯ РОЗРАХУНКУ ДЛЯ ТАБЛИЦІ N = [10, 20, 50, 100, 1000] ---
 def on_calculate_table(clear_table=False):
     # Виконує розрахунок інтеграла для стандартних значень N та заповнює таблицю.
