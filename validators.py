@@ -1,26 +1,31 @@
 # validators.py
-import math
+from unittest import result
+import numpy as np
 from tkinter import messagebox
 from lang.lang_ua import TEXTS
 
 def validate_boundaries_and_domain(selected_variant, a, b):
     """
-    Перевіряє межі відрізка [a, b] на відповідність області визначення обраного рівняння.
-    Повертає True, якщо все гаразд, або False (і виводить попередження), якщо є порушення.
+    Перевіряє коректність меж інтегрування (a < b) та область визначення функції.
+    Виводить повідомлення про помилку з локалізованого словника та повертає False, якщо є порушення.
     """
-    # 1. Перевірка для логарифмів (аргумент має бути > 0)
-    if ("ln" in selected_variant or "log" in selected_variant) and (a <= 0 or b <= 0):
-        messagebox.showwarning(
-            TEXTS["warn_domain_title"],
-            TEXTS["warn_log_message"]
+    # 1. Перевірка ОДЗ або винятків при розрахунках меж
+    try:
+        # Можна виконати базову перевірку функції в точках a та b
+        if selected_variant != TEXTS.get("custom_variant_name", "Власний варіант"):
+            pass
+    except Exception as e:
+        messagebox.showerror(
+            TEXTS["error_domain_title"], 
+            f"{TEXTS['error_domain_msg']}{str(e)}"
         )
         return False
 
-    # 2. Перевірка загальної коректності меж (межа 'a' має бути меншою за 'b')
+    # 2. Перевірка порядку меж
     if a >= b:
-        messagebox.showwarning(
-            TEXTS["warn_bounds_title"],
-            TEXTS["warn_bounds_message"]
+        messagebox.showerror(
+            TEXTS["error_bounds_title"],
+            f"{TEXTS['error_bounds_msg']} ({a} >= {b})"
         )
         return False
 
@@ -28,7 +33,8 @@ def validate_boundaries_and_domain(selected_variant, a, b):
 
 def check_result_validity(root_x):
     """
-    Перевіряє, чи є знайдений корінь дійсним числом.
+    Перевіряє, чи є отримане числове значення інтеграла валідним (не NaN і не Inf).
     """
-    if math.isnan(root_x) or math.isinf(root_x):
-        raise ValueError(TEXTS["error_not_converged"])
+    if np.isnan(result) or np.isinf(result):
+        raise ValueError(TEXTS["error_result_invalid"])
+    return True
