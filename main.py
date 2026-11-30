@@ -17,6 +17,9 @@ from functions import VARIANTS
 # Імпортуємо модулі збереження та вбудованих графіків
 from export_utils import save_results_to_file, plot_function_graph, EmbeddedGraphPanel
 
+# Імпортуємо модуль для форматування аналітичного значення
+from analytic_utils import format_analytic_value
+
 # Створюємо головне вікно програми
 root = tk.Tk()
 
@@ -154,7 +157,14 @@ def on_calculate_table(clear_table=False):
         b = float(entry_b.get())
 
         n_values = [10, 20, 50, 100, 1000]
-        analytic_str = str(funcs.get("analytic", "Н/Д"))
+        analytic_str = format_analytic_value(
+            funcs["f"],
+            a,
+            b,
+            cache_key=selected_variant if selected_variant != TEXTS["custom_variant_name"] else None,
+            fallback="Н/Д",
+            decimals=6,
+        )
 
         for n in n_values:
             res_rect = rectangle_method(funcs["f"], a, b, n)
