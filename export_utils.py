@@ -119,10 +119,23 @@ class EmbeddedGraphPanel:
         with np.errstate(divide="ignore", invalid="ignore"):
             y_smooth = f(x_smooth)
 
+        dx = max((b - a) * 0.05, 1e-4)
+        x_smooth = np.linspace(a - dx, b + dx, 400)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            y_smooth = np.asarray(f(x_smooth), dtype=float)
+
+        y_clean = np.where(np.isfinite(y_smooth), y_smooth, np.nan)
+        if y_clean.size > 2:
+            jumps = np.abs(np.diff(y_clean))
+            med_jump = np.nanmedian(jumps) if np.any(np.isfinite(jumps)) else 1.0
+            threshold = max(20.0 * (med_jump if np.isfinite(med_jump) and med_jump > 0 else 1.0), 50.0)
+            bad_idx = np.where(jumps > threshold)[0] + 1
+            y_clean[bad_idx] = np.nan
+
         self.ax.clear()
         self.ax.plot(
             x_smooth,
-            y_smooth,
+            y_clean,
             label=TEXTS.get("graph_legend_fx", "f(x)"),
             color="navy",
             linewidth=2.2,
@@ -136,7 +149,7 @@ class EmbeddedGraphPanel:
         if method_key == "rectangles":
             x_rect = a + (np.arange(n_points) + 0.5) * h
             with np.errstate(divide="ignore", invalid="ignore"):
-                y_rect = f(x_rect)
+                y_rect = np.asarray(f(x_rect), dtype=float)
 
             self.ax.bar(
                 x_rect,
@@ -154,7 +167,7 @@ class EmbeddedGraphPanel:
         elif method_key == "trapezoids":
             x_trap = np.linspace(a, b, n_points + 1)
             with np.errstate(divide="ignore", invalid="ignore"):
-                y_trap = f(x_trap)
+                y_trap = np.asarray(f(x_trap), dtype=float)
 
             for i in range(n_points):
                 self.ax.fill_between(
@@ -174,19 +187,24 @@ class EmbeddedGraphPanel:
             x_mc = np.random.uniform(a, b, samples)
             x_curve = np.linspace(a, b, 200)
             with np.errstate(divide="ignore", invalid="ignore"):
-                y_curve = f(x_curve)
-                y_mc = f(x_mc)
+                y_curve = np.asarray(f(x_curve), dtype=float)
+                y_mc = np.asarray(f(x_mc), dtype=float)
 
             valid_curve = y_curve[np.isfinite(y_curve)]
-            y_min = min(0.0, float(np.min(valid_curve))) if valid_curve.size else 0.0
-            y_max = float(np.max(valid_curve)) * 1.1 if valid_curve.size else 1.0
+            if valid_curve.size:
+                q_low, q_high = np.percentile(valid_curve, [5, 95])
+                y_min = min(0.0, float(q_low))
+                y_max = float(q_high) * 1.1 if q_high > 0 else float(q_high) + 1.0
+            else:
+                y_min, y_max = 0.0, 1.0
             if y_max <= y_min:
                 y_max = y_min + 1.0
             y_pts = np.random.uniform(y_min, y_max, samples)
 
+            y_curve_plot = np.where(np.isfinite(y_curve), y_curve, np.nan)
             self.ax.fill_between(
                 x_curve,
-                y_curve,
+                y_curve_plot,
                 color="orange",
                 alpha=0.25,
                 label=TEXTS.get("graph_legend_mc_area", "Площа під кривою"),
@@ -201,8 +219,7 @@ class EmbeddedGraphPanel:
                 label=TEXTS["random_points"],
                 zorder=4,
             )
-            # Підсвічуємо точки, що потрапили під криву (для додатної f(x))
-            under_curve = (y_pts >= 0) & (y_pts <= y_mc)
+            under_curve = (y_pts >= 0) & np.isfinite(y_mc) & (y_pts <= y_mc)
             if np.any(under_curve):
                 self.ax.scatter(
                     x_mc[under_curve],
@@ -214,6 +231,14 @@ class EmbeddedGraphPanel:
                 )
             method_label = f"{TEXTS['method_monte_carlo']} ({TEXTS['plot_points']} = {samples})"
 
+        finite_y = y_clean[np.isfinite(y_clean)]
+        if finite_y.size > 0:
+            y_low, y_high = np.percentile(finite_y, [5, 95])
+            if y_high > y_low:
+                pad_y = 0.15 * (y_high - y_low)
+                self.ax.set_ylim(y_low - pad_y, y_high + pad_y)
+
+        self.ax.set_xlim(a - dx, b + dx)
         self.ax.set_title(f"{title_base}\n{method_label}")
         self.ax.set_xlabel("x")
         self.ax.set_ylabel("f(x)")

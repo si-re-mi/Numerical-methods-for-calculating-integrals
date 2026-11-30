@@ -1,4 +1,5 @@
 import math
+import numpy as np
 import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
@@ -134,15 +135,22 @@ def on_calculate_table(clear_table=False):
                     {
                         "__builtins__": {},
                         "x": x,
+                        "np": np,
+                        "numpy": np,
                         "math": math,
-                        "sin": math.sin,
-                        "cos": math.cos,
-                        "tan": math.tan,
-                        "log": math.log,
-                        "exp": math.exp,
-                        "sqrt": math.sqrt,
-                        "tanh": math.tanh,
-                        "cosh": math.cosh,
+                        "sin": np.sin,
+                        "cos": np.cos,
+                        "tan": np.tan,
+                        "log": np.log,
+                        "log10": np.log10,
+                        "exp": np.exp,
+                        "sqrt": np.sqrt,
+                        "tanh": np.tanh,
+                        "cosh": np.cosh,
+                        "sinh": np.sinh,
+                        "abs": np.abs,
+                        "pi": np.pi,
+                        "e": np.e,
                     },
                 )
                 funcs = {"f": f_custom, "analytic": "Н/Д"}
