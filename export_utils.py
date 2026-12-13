@@ -147,7 +147,7 @@ class EmbeddedGraphPanel:
         h = (b - a) / n_points
 
         if method_key == "rectangles":
-            x_rect = a + (np.arange(n_points) + 0.5) * h
+            x_rect = a + np.arange(n_points) * h
             with np.errstate(divide="ignore", invalid="ignore"):
                 y_rect = np.asarray(f(x_rect), dtype=float)
 
@@ -155,7 +155,7 @@ class EmbeddedGraphPanel:
                 x_rect,
                 y_rect,
                 width=h,
-                align="center",
+                align="edge",
                 color="skyblue",
                 edgecolor="blue",
                 alpha=0.5,
@@ -243,7 +243,13 @@ class EmbeddedGraphPanel:
         self.ax.set_xlabel("x")
         self.ax.set_ylabel("f(x)")
         self.ax.grid(True, linestyle=":", alpha=0.6)
-        self.ax.legend()
+        self.figure.subplots_adjust(bottom=0.22)
+        self.ax.legend(
+            loc="upper center",
+            bbox_to_anchor=(0.5, -0.12),
+            ncol=3,
+            frameon=True,
+        )
         self.canvas.draw()
 
 

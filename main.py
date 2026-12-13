@@ -20,6 +20,7 @@ from export_utils import save_results_to_file, plot_function_graph, EmbeddedGrap
 
 # Імпортуємо модуль для форматування аналітичного значення
 from analytic_utils import format_analytic_value
+from validators import validate_boundaries_and_domain
 
 # Створюємо головне вікно програми
 root = tk.Tk()
@@ -164,6 +165,10 @@ def on_calculate_table(clear_table=False):
         a = float(entry_a.get())
         b = float(entry_b.get())
 
+        if not validate_boundaries_and_domain(a, b, funcs["f"]):
+            status_var.set(TEXTS["status_calc_error"])
+            return
+
         n_values = [10, 20, 50, 100, 1000]
         analytic_str = format_analytic_value(
             funcs["f"],
@@ -224,7 +229,7 @@ btn_plot = ttk.Button(
         entry_b,
         variant_combobox,
         entry_custom,
-        graph_panel=graph_panel,
+        graph_panel=graph_panel,    
         notebook=notebook,
         graph_tab=graph_tab,
         method_combobox=method_combobox,
