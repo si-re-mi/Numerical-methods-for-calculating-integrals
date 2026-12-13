@@ -4,28 +4,21 @@ import tkinter as tk
 from tkinter import ttk
 from tkinter import messagebox
 
-# Імпортуємо наш словник текстів
 from lang.lang_ua import TEXTS
 
-# Імпортуємо наші математичні методи
 from integration_methods.rectangles import rectangle_method
 from integration_methods.trapezoid import trapezoid_method
 from integration_methods.monte_carlo import monte_carlo_method
 
-# Імпортуємо словник функцій для різних варіантів
 from functions import VARIANTS
 
-# Імпортуємо модулі збереження та вбудованих графіків
 from export_utils import save_results_to_file, plot_function_graph, EmbeddedGraphPanel
 
-# Імпортуємо модуль для форматування аналітичного значення
 from analytic_utils import format_analytic_value
 from validators import validate_boundaries_and_domain
 
-# Створюємо головне вікно програми
 root = tk.Tk()
 
-# Задаємо іконку програми
 try:
     root.iconbitmap("feather_2.ico")
     """
@@ -36,31 +29,26 @@ except Exception:
 root.title(TEXTS["window_title"])
 root.geometry("850x650")
 
-# --- РЯДОК СТАНУ (Status Bar) ---
 status_var = tk.StringVar()
 status_var.set(TEXTS["status_ready"])
 status_bar = ttk.Label(root, textvariable=status_var, relief=tk.SUNKEN, anchor=tk.W)
 status_bar.pack(side=tk.BOTTOM, fill=tk.X)
 
-# --- ФОРМА ВВЕДЕННЯ ДАНИХ ---
 input_frame = ttk.LabelFrame(root, text=TEXTS["input_frame_title"])
 input_frame.pack(fill=tk.X, padx=10, pady=10)
 
-# Поле для межі a
 label_a = ttk.Label(input_frame, text=TEXTS["label_a"])
 label_a.grid(row=0, column=0, padx=5, pady=5, sticky=tk.W)
 entry_a = ttk.Entry(input_frame, width=10)
 entry_a.insert(0, "0.8")
 entry_a.grid(row=0, column=1, padx=5, pady=5, sticky=tk.W)
 
-# Поле для межі b
 label_b = ttk.Label(input_frame, text=TEXTS["label_b"])
 label_b.grid(row=0, column=2, padx=5, pady=5, sticky=tk.W)
 entry_b = ttk.Entry(input_frame, width=10)
 entry_b.insert(0, "1.6")
 entry_b.grid(row=0, column=3, padx=5, pady=5, sticky=tk.W)
 
-# --- ВИБІР ВАРІАНТА (ФУНКЦІЇ) ---
 label_variant = ttk.Label(input_frame, text=TEXTS["label_variant"])
 label_variant.grid(row=1, column=0, padx=5, pady=5, sticky=tk.W)
 
@@ -68,7 +56,6 @@ variant_combobox = ttk.Combobox(input_frame, values=list(VARIANTS.keys()), width
 variant_combobox.grid(row=1, column=1, columnspan=3, padx=5, pady=5, sticky=tk.W)
 variant_combobox.current(0)
 
-# Поле для введення власної функції
 label_custom = ttk.Label(input_frame, text=TEXTS["label_custom_func"])
 label_custom.grid(row=2, column=0, padx=5, pady=5, sticky=tk.W)
 
@@ -76,7 +63,6 @@ entry_custom = ttk.Entry(input_frame, width=48)
 entry_custom.insert(0, "1 / np.sqrt(2 * x**2 + 1)")
 entry_custom.grid(row=2, column=1, columnspan=3, padx=5, pady=5, sticky=tk.W)
 
-# --- ПАРАМЕТРИ ВІЗУАЛІЗАЦІЇ МЕТОДУ ---
 label_plot_method = ttk.Label(input_frame, text=TEXTS.get("label_plot_method", "Метод графіка:"))
 label_plot_method.grid(row=3, column=0, padx=5, pady=5, sticky=tk.W)
 
@@ -101,7 +87,6 @@ n_spinbox.set("10")
 n_spinbox.grid(row=3, column=3, padx=5, pady=5, sticky=tk.W)
 
 
-# ФУНКЦІЯ АВТОМАТИЧНОЇ ЗМІНИ МЕЖ ПРИ ВИБОРІ ВАРІАНТА
 def on_variant_selected(event):
     selected_variant = variant_combobox.get()
     if selected_variant in VARIANTS:
@@ -117,7 +102,6 @@ def on_variant_selected(event):
 variant_combobox.bind("<<ComboboxSelected>>", on_variant_selected)
 
 
-# --- ФУНКЦІЯ РОЗРАХУНКУ ДЛЯ ТАБЛИЦІ N = [10, 20, 50, 100, 1000] ---
 def on_calculate_table(clear_table=False):
     """Виконує розрахунок інтеграла для стандартних значень N та заповнює таблицю."""
     try:
@@ -204,7 +188,6 @@ def on_calculate_table(clear_table=False):
         status_var.set(TEXTS["status_calc_error"])
 
 
-# --- ВКЛАДКИ ТАБЛИЦІ ТА ГРАФІКА ---
 notebook = ttk.Notebook(root)
 notebook.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
 
@@ -214,7 +197,6 @@ graph_tab = ttk.Frame(notebook)
 notebook.add(table_tab, text=TEXTS.get("tab_table", "Таблиця"))
 notebook.add(graph_tab, text=TEXTS.get("tab_graph", "Графік"))
 
-# --- КНОПКИ ДІЙ ---
 btn_calculate = ttk.Button(input_frame, text=TEXTS["btn_calc"], command=on_calculate_table)
 btn_calculate.grid(row=4, column=0, columnspan=2, padx=5, pady=10, sticky=tk.EW)
 
@@ -229,7 +211,7 @@ btn_plot = ttk.Button(
         entry_b,
         variant_combobox,
         entry_custom,
-        graph_panel=graph_panel,    
+        graph_panel=graph_panel,
         notebook=notebook,
         graph_tab=graph_tab,
         method_combobox=method_combobox,
@@ -238,7 +220,6 @@ btn_plot = ttk.Button(
 )
 btn_plot.grid(row=4, column=3, padx=5, pady=10, sticky=tk.EW)
 
-# --- ТАБЛИЦЯ РЕЗУЛЬТАТІВ (Treeview) ---
 result_frame = ttk.LabelFrame(table_tab, text=TEXTS["table_frame_title"])
 result_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
 
@@ -259,7 +240,6 @@ tree.column("monte_carlo", width=160, anchor=tk.CENTER)
 
 tree.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
 
-# --- ВБУДОВАНА ПАНЕЛЬ ГРАФІКА ---
 graph_panel = EmbeddedGraphPanel(graph_tab)
 
 root.mainloop()

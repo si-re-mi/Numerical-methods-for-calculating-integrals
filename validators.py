@@ -1,4 +1,3 @@
-# validators.py
 import numpy as np
 from tkinter import messagebox
 from lang.lang_ua import TEXTS
@@ -21,13 +20,11 @@ def validate_boundaries_and_domain(a, b, f=None):
         return True
 
     try:
-        # Перевіряємо кінці окремо: невизначеність саме на межі означає вихід за ОДЗ.
         with np.errstate(divide="ignore", invalid="ignore"):
             endpoint_values = np.asarray([f(float(a)), f(float(b))], dtype=float)
         if not np.all(np.isfinite(endpoint_values)):
             raise ValueError("Функція невизначена на межах відрізка.")
 
-        # Ізольований розрив всередині дозволяємо, але переважно невизначену область блокуємо.
         x = np.linspace(a, b, 257)
         with np.errstate(divide="ignore", invalid="ignore"):
             y = np.asarray(f(x), dtype=float)

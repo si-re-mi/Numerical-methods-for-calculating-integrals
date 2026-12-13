@@ -1,10 +1,8 @@
-# analytic_utils.py
 import math
 import numpy as np
 
 _CACHE = {}
 
-# Вузол та ваги 32-точкової квадратури Гаусса-Лежандра на [-1, 1]
 _GAUSS_NODES, _GAUSS_WEIGHTS = np.polynomial.legendre.leggauss(32)
 
 
@@ -36,7 +34,6 @@ def compute_reference_integral(f, a, b, cache_key=None, subintervals=64):
             y_pts = np.asarray(f(x_pts), dtype=float)
 
         if y_pts.shape != x_pts.shape:
-            # Якщо функція не векторизована (наприклад, власна формула через math)
             flat_vals = [float(f(float(x))) for x in x_pts.ravel()]
             y_pts = np.array(flat_vals, dtype=float).reshape(x_pts.shape)
 
