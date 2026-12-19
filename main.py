@@ -10,12 +10,12 @@ from integration_methods.rectangles import rectangle_method
 from integration_methods.trapezoid import trapezoid_method
 from integration_methods.monte_carlo import monte_carlo_method
 
-from functions import VARIANTS
+from src.functions import VARIANTS
 
-from export_utils import save_results_to_file, plot_function_graph, EmbeddedGraphPanel
+from src.export_utils import save_results_to_file, plot_function_graph, EmbeddedGraphPanel
 
-from analytic_utils import format_analytic_value
-from validators import validate_boundaries_and_domain
+from src.analytic_utils import format_analytic_value
+from src.validators import validate_boundaries_and_domain
 
 root = tk.Tk()
 

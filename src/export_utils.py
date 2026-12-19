@@ -5,7 +5,7 @@ import numpy as np
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.figure import Figure
 
-from functions import VARIANTS
+from src.functions import VARIANTS
 from lang.lang_ua import TEXTS
 
 
